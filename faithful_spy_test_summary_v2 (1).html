@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Faithful Spy — Test Results</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;700&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #1a1a18;
+    --ink-soft: #4a4a46;
+    --ink-faint: #8a8a84;
+    --paper: #faf8f3;
+    --paper-warm: #f2ede2;
+    --paper-dark: #e8e2d4;
+    --red: #c0392b;
+    --teal: #0f6e56;
+    --teal-light: #e1f5ee;
+    --blue: #185fa5;
+    --blue-light: #e6f1fb;
+    --amber: #854f0b;
+    --amber-light: #faeeda;
+    --rule: rgba(26,26,24,0.12);
+  }
+
+  body {
+    font-family: 'Source Serif 4', Georgia, serif;
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.75;
+    font-size: 16px;
+    font-weight: 300;
+  }
+
+  .masthead {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 3rem 2rem 2.5rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .masthead::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      90deg, transparent, transparent 40px,
+      rgba(255,255,255,0.02) 40px, rgba(255,255,255,0.02) 41px
+    );
+  }
+
+  .masthead-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(250,248,243,0.5);
+    margin-bottom: 0.75rem;
+    font-weight: 400;
+  }
+
+  .masthead h1 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--paper);
+    margin-bottom: 0.5rem;
+    position: relative;
+  }
+
+  .masthead-sub {
+    font-size: 14px;
+    color: rgba(250,248,243,0.55);
+    font-style: italic;
+    font-weight: 300;
+  }
+
+  .stats-strip {
+    background: var(--paper-warm);
+    border-bottom: 1px solid var(--rule);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .stat-item {
+    padding: 1.25rem 2rem;
+    text-align: center;
+    border-right: 1px solid var(--rule);
+    flex: 1;
+    min-width: 120px;
+  }
+
+  .stat-item:last-child { border-right: none; }
+
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 500;
+    color: var(--ink);
+    display: block;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    font-weight: 400;
+  }
+
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+  }
+
+  .section { padding: 2.5rem 0; border-bottom: 1px solid var(--rule); }
+  .section:last-child { border-bottom: none; }
+
+  .section-label {
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    font-weight: 400;
+    margin-bottom: 0.5rem;
+  }
+
+  .section h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 1.25rem;
+    line-height: 1.2;
+  }
+
+  .section p {
+    color: var(--ink-soft);
+    margin-bottom: 1rem;
+    font-size: 15px;
+    font-weight: 300;
+  }
+
+  .section p:last-child { margin-bottom: 0; }
+
+  .tab-nav {
+    display: flex;
+    gap: 0;
+    border-bottom: 1.5px solid var(--rule);
+    margin-bottom: 2rem;
+    overflow-x: auto;
+  }
+
+  .tab-btn {
+    font-family: 'Source Serif 4', serif;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--ink-faint);
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 0.6rem 1.25rem;
+    cursor: pointer;
+    white-space: nowrap;
+    margin-bottom: -1.5px;
+    transition: color 0.2s, border-color 0.2s;
+  }
+
+  .tab-btn:hover { color: var(--ink); }
+  .tab-btn.active { color: var(--ink); border-bottom-color: var(--ink); font-weight: 600; }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .adjustment-card {
+    background: var(--paper-warm);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--teal);
+    border-radius: 4px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .adjustment-card.note { border-left-color: var(--amber); }
+
+  .adjustment-card h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+    color: var(--ink);
+  }
+
+  .adjustment-card p {
+    font-size: 14px;
+    color: var(--ink-soft);
+    margin: 0;
+    font-weight: 300;
+  }
+
+  .question-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1rem 0.5rem;
+    border-bottom: 1px solid var(--rule);
+    cursor: pointer;
+    transition: background 0.15s;
+    border-radius: 4px;
+  }
+
+  .question-row:hover { background: var(--paper-warm); }
+  .question-row:last-child { border-bottom: none; }
+
+  .q-score-badge {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 500;
+    min-width: 52px;
+    text-align: center;
+    padding: 0.3rem 0.5rem;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+
+  .q-score-badge.good { background: #e1f5ee; color: #0f6e56; }
+  .q-score-badge.mid  { background: #e6f1fb; color: #185fa5; }
+  .q-score-badge.low  { background: #faeeda; color: #854f0b; }
+  .q-score-badge.hard { background: #fcebeb; color: #a32d2d; }
+
+  .q-info { flex: 1; }
+  .q-name { font-size: 14px; font-weight: 400; color: var(--ink); margin-bottom: 2px; }
+  .q-detail { font-size: 12px; color: var(--ink-faint); }
+  .q-expand { display: none; padding: 0.75rem 0 0.25rem 0; }
+  .q-expand p { font-size: 13px; color: var(--ink-soft); margin: 0; font-weight: 300; }
+  .question-row.open .q-expand { display: block; }
+
+  .chart-wrap { position: relative; width: 100%; }
+
+  .legend-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 14px;
+    font-size: 12px;
+    color: var(--ink-faint);
+  }
+
+  .legend-dot {
+    width: 10px; height: 10px;
+    display: inline-block;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+
+  .rubric-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin-top: 1rem;
+  }
+
+  .rubric-cell {
+    background: var(--paper-warm);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 1rem;
+  }
+
+  .rubric-grade {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .rubric-grade.e { color: #0f6e56; }
+  .rubric-grade.m { color: #185fa5; }
+  .rubric-grade.p { color: #854f0b; }
+  .rubric-grade.n { color: #a32d2d; }
+
+  .rubric-range { font-size: 12px; color: var(--ink-faint); margin-bottom: 6px; }
+  .rubric-desc { font-size: 13px; color: var(--ink-soft); font-weight: 300; }
+
+  .pullquote {
+    border-left: 3px solid var(--red);
+    padding: 0.75rem 1.25rem;
+    margin: 1.25rem 0;
+    background: var(--paper-warm);
+  }
+
+  .pullquote p {
+    font-style: italic;
+    font-size: 15px;
+    color: var(--ink);
+    margin: 0;
+    font-weight: 300;
+  }
+
+  .pullquote cite {
+    display: block;
+    font-size: 12px;
+    color: var(--ink-faint);
+    margin-top: 6px;
+    font-style: normal;
+    letter-spacing: 0.05em;
+  }
+
+  .pin-box {
+    background: var(--paper-warm);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 0.75rem 1rem;
+    margin-top: 1rem;
+    font-size: 13px;
+    color: var(--ink-soft);
+    min-height: 44px;
+    display: none;
+  }
+
+  @media (max-width: 600px) {
+    .masthead { padding: 2rem 1rem 1.75rem; }
+    .stat-item { padding: 1rem; }
+    .stat-num { font-size: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="masthead">
+  <div class="masthead-eyebrow">Humanities · Reading 7 · Murphy</div>
+  <h1>The Faithful Spy<br>Test Results</h1>
+  <div class="masthead-sub">May 14, 2026 &nbsp;·&nbsp; 21 students assessed</div>
+</div>
+
+<div class="stats-strip">
+  <div class="stat-item">
+    <span class="stat-num">59.7%</span>
+    <span class="stat-label">Class average</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num">58.5%</span>
+    <span class="stat-label">Median score</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num">100%</span>
+    <span class="stat-label">Highest score</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num">2</span>
+    <span class="stat-label">Perfect scores</span>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="section" style="padding-bottom:0; border-bottom:none;">
+    <div class="tab-nav">
+      <button class="tab-btn active" onclick="switchTab('overview', this)">Overview</button>
+      <button class="tab-btn" onclick="switchTab('questions', this)">Question by question</button>
+      <button class="tab-btn" onclick="switchTab('adjustments', this)">Grading decisions</button>
+      <button class="tab-btn" onclick="switchTab('essay', this)">Extended response</button>
+      <button class="tab-btn" onclick="switchTab('charts', this)">Class charts</button>
+    </div>
+  </div>
+
+  <!-- OVERVIEW -->
+  <div id="tab-overview" class="tab-panel active">
+    <div class="section">
+      <div class="section-label">How it went</div>
+      <h2>The big picture</h2>
+      <p>The class average was <strong>59.7%</strong>. Two students scored 100%. The test was open-book — the students who did best were the ones who understood the book, not just the ones who remembered details.</p>
+      <p>The strongest section was the vocabulary matching and the café scene question. The hardest question on the entire test was the one about the dream sequence ending — only one student got it fully right. The extended response average was <strong>9.1 out of 15</strong>, which is a solid showing.</p>
+      <p>Use the tabs above to see how specific questions went, how I made grading decisions, what I was looking for on the essay, and how the class scored overall.</p>
+    </div>
+  </div>
+
+  <!-- QUESTIONS -->
+  <div id="tab-questions" class="tab-panel">
+    <div class="section">
+      <div class="section-label">Question breakdown</div>
+      <h2>How the class did, question by question</h2>
+      <p style="font-size:14px;">Click any question to see notes on what the class did well or struggled with.</p>
+
+      <div style="margin-top:1.25rem;">
+
+        <div class="question-row" onclick="this.classList.toggle('open')">
+          <div class="q-score-badge good">76%</div>
+          <div class="q-info">
+            <div class="q-name">Café scene — France has fallen</div>
+            <div class="q-detail">Multiple choice · 3 pts</div>
+            <div class="q-expand"><p>The strongest question on the test. Most students correctly identified the theme about moral choices and trusting God. This was one of the most discussed moments all unit, and it showed.</p></div>
+          </div>
+        </div>
+
+        <div class="question-row" onclick="this.classList.toggle('open')">
+          <div class="q-score-badge good">71%</div>
+          <div class="q-info">
+            <div class="q-name">Kristallnacht — Night of Broken Glass</div>
+            <div class="q-detail">Multiple choice · 3 pts</div>
+            <div class="q-expand"><p>Most students got this right. A few chose "the silence of ordinary people is more dangerous than the violence itself" — that's a close reading of the passage, but the correct answer focused on injustice toward one group being a wound to everyone.</p></div>
+          </div>
+        </div>
+
+        <div class="question-row" onclick="this.classList.toggle('open')">
+          <div class="q-score-badge good">71%</div>
+          <div class="q-info">
+            <div class="q-name">Matching — key vocabulary</div>
+            <div class="q-detail">Matching · 8 pts</div>
+            <div class="q-expand"><p>The class did well here. Verführer and Confessing Church tripped some people up. Treaty of Versailles, Night of the Long Knives, and Gestapo were nearly universally correct.</p></div>
+          </div>
+        </div>
+
+        <div class="question-row" onclick="this.classList.toggle('open')">
+          <div class="q-score-badge mid">48%</div>
+          <div class="q-info">
+            <div class="q-name">America — Bonhoeffer's return</div>
+            <div class="q-detail">Multiple choice · 3 pts</div>
+            <div class="q-expand"><p>The trickiest passage question. The correct answer was about giving up certainty as an act of faith. Most wrong answers focused on loyalty to country or fear — those ideas are in the passage, but they miss the deeper point about what drives him back.</p></div>
+          </div>
+        </div>
+
+        <div class="question-row" onclick="this.classList.toggle('open')">
+          <div class="q-score-badge mid">29%</div>
+          <div class="q-info">
+            <div class="q-name">Rats at the Reichstag — image analysis</div>
+            <div class="q-detail">Select all that apply · 4 pts</div>
+            <div class="q-expand"><p>Most students got one or two of the three correct answers but not all three. The most commonly missed correct answer was about Germany's desperation creating an opening for something destructive. The most common wrong answer was about Hitler forcing Hindenburg to appoint him chancellor.</p></div>
+          </div>
+        </div>
+
+        <div class="question-row" onclick="this.classList.toggle('open')">
+          <div class="q-score-badge low">54%</div>
+          <div class="q-info">
+            <div class="q-name">Spoke in the wheel — short essay</div>
+            <div class="q-detail">Written response · 5 pts · Class average: 2.7/5</div>
+            <div class="q-expand"><p>Strong responses named the spoke concept and explained why Bonhoeffer believed stopping injustice entirely — not just slowing it down — was necessary. Many responses described what the image showed without explaining what it revealed about what Bonhoeffer believed. A few students misread the image entirely.</p></div>
+          </div>
+        </div>
+
+        <div class="question-row" onclick="this.classList.toggle('open')">
+          <div class="q-score-badge hard">24%</div>
+          <div class="q-info">
+            <div class="q-name">Dream sequence ending — image analysis</div>
+            <div class="q-detail">Select all that apply · 4 pts</div>
+            <div class="q-expand"><p>The hardest question on the test. After reviewing every student's response, I accepted two answer combinations as correct. See the grading decisions tab for the full explanation.</p></div>
+          </div>
+        </div>
+
+        <div class="question-row" onclick="this.classList.toggle('open')">
+          <div class="q-score-badge mid">61%</div>
+          <div class="q-info">
+            <div class="q-name">Extended response — theme development</div>
+            <div class="q-detail">Essay · 15 pts · Class average: 9.1/15</div>
+            <div class="q-expand"><p>A solid showing overall. The strongest responses explained what moments revealed about the theme — not just described what happened — and connected both moments to the ending. See the extended response tab for the full breakdown.</p></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ADJUSTMENTS -->
+  <div id="tab-adjustments" class="tab-panel">
+    <div class="section">
+      <div class="section-label">After grading</div>
+      <h2>Decisions I made while grading</h2>
+
+      <div style="margin-top:1rem;">
+
+        <div class="adjustment-card">
+          <h4>Dream sequence — I accepted two correct combinations</h4>
+          <p>Only one student earned full credit on the first pass. I reviewed every student's answer carefully. The question asked you to pick two answers explaining why Hendrix ends with a dream and a quote instead of showing the execution. I originally accepted only: <em>"sacrifices pointed toward something beyond himself"</em> + <em>"what happened after his death matters more than the fact of his death."</em> After reviewing, I also accepted <em>"his legacy lived on after his death"</em> as a second correct answer — it's a defensible reading of the ending. What I did not accept: <em>"he died happily, suggesting a life of moral courage ends without regret."</em> The dream sequence is somber, not triumphant. That answer misreads the ending.</p>
+        </div>
+
+        <div class="adjustment-card note">
+          <h4>Extended response — graded on understanding, not formula</h4>
+          <p>I was looking for whether you explained what moments <em>revealed</em> about the theme — not just what happened. Getting a detail slightly wrong (wrong chapter number, misremembering a name) was forgivable. Attributing key events to the wrong person was penalized more, because we spent a lot of time on this book.</p>
+        </div>
+
+        <div class="adjustment-card">
+          <h4>Cut-off responses — graded on what was submitted</h4>
+          <p>Several essays ended mid-sentence. I graded what was there. A strong incomplete response could still earn M range — but missing the ending connection did affect scores, since tracing a theme all the way to the end is a core part of what the essay asked you to do.</p>
+        </div>
+
+        <div class="adjustment-card note">
+          <h4>Image misreads — penalized but not ignored</h4>
+          <p>On the spoke-in-the-wheel question, some students misidentified what they were looking at. If the image analysis was off, it made it very hard to answer correctly. I still gave credit for any accurate thematic thinking, even when the image reading was wrong.</p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ESSAY -->
+  <div id="tab-essay" class="tab-panel">
+    <div class="section">
+      <div class="section-label">Section 5</div>
+      <h2>Extended response rubric</h2>
+      <p>The paragraph asked you to trace a theme from the beginning of the book to the end. It was worth 15 points — the most of any section.</p>
+
+      <div class="rubric-grid">
+        <div class="rubric-cell">
+          <div class="rubric-grade e">E</div>
+          <div class="rubric-range">15–16 pts · Exceeds</div>
+          <div class="rubric-desc">Two specific moments, both explained thematically. Strong ending connection. Goes beyond what the text says — makes an original interpretive point.</div>
+        </div>
+        <div class="rubric-cell">
+          <div class="rubric-grade m">M</div>
+          <div class="rubric-range">11–14 pts · Meets</div>
+          <div class="rubric-desc">Two specific moments explained — not just described. Theme develops across the paragraph. Ending connection present at the higher end.</div>
+        </div>
+        <div class="rubric-cell">
+          <div class="rubric-grade p">P</div>
+          <div class="rubric-range">7–10 pts · Partial</div>
+          <div class="rubric-desc">Moments named but mostly described rather than analyzed. Ending connection thin or missing.</div>
+        </div>
+        <div class="rubric-cell">
+          <div class="rubric-grade n">N</div>
+          <div class="rubric-range">0–6 pts · Needs support</div>
+          <div class="rubric-desc">Vague, misattributes events, or doesn't engage with the text in a meaningful way.</div>
+        </div>
+      </div>
+
+      <div style="margin-top:1.75rem;">
+        <p style="font-size:14px; color:var(--ink-faint); margin-bottom:0.75rem;">The key question at every level: did you explain what the moment <em>reveals</em>, or just describe what happened?</p>
+
+        <div class="pullquote">
+          <p>"Not just stand off to the side and hope injustice would end, but act directly against the force of evil by stopping it abruptly — like jamming a stick in the spoke of a wheel."</p>
+          <cite>— Strong response: explains the belief behind the action, uses the metaphor precisely</cite>
+        </div>
+
+        <div class="pullquote">
+          <p>"Dietrich was never supposed to live or succeed — but to always be faithful and obedient to God."</p>
+          <cite>— Strong ending connection: draws an original conclusion, doesn't just restate what happened</cite>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHARTS -->
+  <div id="tab-charts" class="tab-panel">
+    <div class="section">
+      <div class="section-label">Class data</div>
+      <h2>How the class scored</h2>
+      <p>All charts are anonymous. Hover over a bar or dot to see more detail. Click a bar to pin the breakdown below the chart.</p>
+
+      <div class="legend-row" style="margin-top:1rem;">
+        <span><span class="legend-dot" style="background:#1D9E75; border-radius:2px;"></span>Strong (80–100%)</span>
+        <span><span class="legend-dot" style="background:#378ADD; border-radius:2px;"></span>Solid (60–79%)</span>
+        <span><span class="legend-dot" style="background:#BA7517; border-radius:2px;"></span>Developing (40–59%)</span>
+        <span><span class="legend-dot" style="background:#E24B4A; border-radius:2px;"></span>Needs support (0–39%)</span>
+      </div>
+
+      <div class="chart-wrap" style="height:460px; margin-top:1rem;">
+        <canvas id="barChart"></canvas>
+      </div>
+      <div class="pin-box" id="pin-box"></div>
+
+      <h2 style="margin-top:2.5rem; margin-bottom:0.5rem;">Reading level vs. test score</h2>
+      <p>Each dot is one student. The x-axis is their national reading percentile from NWEA. The y-axis is their score on this test. Students near the dotted line performed where you'd expect. Green dots are above expectation; red are below.</p>
+
+      <div class="legend-row" style="margin-top:0.75rem;">
+        <span><span class="legend-dot" style="background:#1D9E75; border-radius:50%;"></span>Above expectation</span>
+        <span><span class="legend-dot" style="background:#378ADD; border-radius:50%;"></span>Meeting expectation</span>
+        <span><span class="legend-dot" style="background:#E24B4A; border-radius:50%;"></span>Below expectation</span>
+      </div>
+
+      <div class="chart-wrap" style="height:380px; margin-top:1rem;">
+        <canvas id="scatterChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div style="background:var(--paper-dark); border-top:1px solid var(--rule); padding:1.5rem; text-align:center; margin-top:2rem;">
+  <p style="font-size:12px; color:var(--ink-faint); letter-spacing:0.05em;">The Faithful Spy · Final Assessment · Humanities Reading 7 · Mr. Murphy · May 2026</p>
+</div>
+
+<script>
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+const students = [
+  { pct: 100, label: 'Student A',  mc: 30,   spoke: 5,   essay: 15 },
+  { pct: 100, label: 'Student B',  mc: 26.5, spoke: 4.5, essay: 14 },
+  { pct: 85,  label: 'Student C',  mc: 24,   spoke: 3,   essay: 14 },
+  { pct: 84,  label: 'Student D',  mc: 22,   spoke: 3,   essay: 13 },
+  { pct: 82,  label: 'Student E',  mc: 21,   spoke: 4,   essay: 12 },
+  { pct: 75,  label: 'Student F',  mc: 18,   spoke: 3,   essay: 11 },
+  { pct: 72,  label: 'Student G',  mc: 18,   spoke: 4,   essay: 10 },
+  { pct: 67,  label: 'Student H',  mc: 19,   spoke: 3,   essay: 8  },
+  { pct: 65,  label: 'Student I',  mc: 18,   spoke: 3,   essay: 7  },
+  { pct: 64,  label: 'Student J',  mc: 16,   spoke: 3,   essay: 11 },
+  { pct: 59,  label: 'Student K',  mc: 17,   spoke: 2,   essay: 7  },
+  { pct: 58,  label: 'Student L',  mc: 14,   spoke: 3,   essay: 7  },
+  { pct: 56,  label: 'Student M',  mc: 14,   spoke: 2,   essay: 9  },
+  { pct: 56,  label: 'Student N',  mc: 14,   spoke: 2,   essay: 9  },
+  { pct: 56,  label: 'Student O',  mc: 15,   spoke: 2,   essay: 7  },
+  { pct: 51,  label: 'Student P',  mc: 14,   spoke: 1,   essay: 8  },
+  { pct: 50,  label: 'Student Q',  mc: 13,   spoke: 1,   essay: 8  },
+  { pct: 27,  label: 'Student R',  mc: 8,    spoke: 1,   essay: 4  },
+  { pct: 18,  label: 'Student S',  mc: 5,    spoke: 2,   essay: 3  },
+  { pct: 13,  label: 'Student T',  mc: 3,    spoke: 1,   essay: 2  },
+  { pct: 12,  label: 'Student U',  mc: 4,    spoke: 1,   essay: 0  },
+];
+
+const sorted = [...students].sort((a,b) => b.pct - a.pct);
+
+function bandColor(pct) {
+  if (pct >= 80) return '#1D9E75';
+  if (pct >= 60) return '#378ADD';
+  if (pct >= 40) return '#BA7517';
+  return '#E24B4A';
+}
+
+new Chart(document.getElementById('barChart'), {
+  type: 'bar',
+  data: {
+    labels: sorted.map(s => s.label),
+    datasets: [{ data: sorted.map(s => s.pct), backgroundColor: sorted.map(s => bandColor(s.pct)), borderRadius: 3, borderSkipped: false }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label: ctx => {
+            const s = sorted[ctx.dataIndex];
+            return [' Overall: ' + s.pct + '%', ' Multiple choice: ' + s.mc + '/25', ' Spoke in wheel: ' + s.spoke + '/5', ' Extended essay: ' + s.essay + '/15'];
+          },
+          title: ctx => ctx[0].label
+        },
+        backgroundColor: '#1a1a18', titleColor: '#faf8f3', bodyColor: 'rgba(250,248,243,0.7)', padding: 10, cornerRadius: 6,
+      }
+    },
+    onClick: (evt, elements) => {
+      if (!elements.length) return;
+      const s = sorted[elements[0].index];
+      const box = document.getElementById('pin-box');
+      box.style.display = 'block';
+      box.innerHTML = '<strong>' + s.label + '</strong> &nbsp;—&nbsp; Overall: <strong>' + s.pct + '%</strong> &nbsp;|&nbsp; MC: <strong>' + s.mc + '/25</strong> &nbsp;|&nbsp; Spoke: <strong>' + s.spoke + '/5</strong> &nbsp;|&nbsp; Essay: <strong>' + s.essay + '/15</strong>';
+    },
+    scales: {
+      x: { min: 0, max: 105, grid: { color: 'rgba(26,26,24,0.08)' }, ticks: { color: '#8a8a84', font: { size: 11 }, callback: v => v + '%' }, border: { display: false } },
+      y: { grid: { display: false }, ticks: { color: '#8a8a84', font: { size: 11 } }, border: { display: false } }
+    },
+    animation: { duration: 700, easing: 'easeOutQuart' }
+  }
+});
+
+const ss = [
+  {nwea:97,score:100},{nwea:96,score:85},{nwea:90,score:100},{nwea:87,score:82},
+  {nwea:80,score:64},{nwea:78,score:85},{nwea:78,score:56},{nwea:78,score:84},
+  {nwea:76,score:72},{nwea:76,score:56},{nwea:74,score:59},{nwea:71,score:56},
+  {nwea:66,score:75},{nwea:57,score:67},{nwea:53,score:65},{nwea:48,score:13},
+  {nwea:39,score:50},{nwea:37,score:51},{nwea:34,score:27},{nwea:26,score:18},{nwea:21,score:12}
+];
+
+function scatterColor(nwea, score) {
+  const diff = score - nwea;
+  if (diff > 15) return '#1D9E75';
+  if (diff < -15) return '#E24B4A';
+  return '#378ADD';
+}
+
+const n=ss.length, sx=ss.reduce((a,s)=>a+s.nwea,0), sy=ss.reduce((a,s)=>a+s.score,0),
+  sxy=ss.reduce((a,s)=>a+s.nwea*s.score,0), sx2=ss.reduce((a,s)=>a+s.nwea*s.nwea,0),
+  slope=(n*sxy-sx*sy)/(n*sx2-sx*sx), intercept=(sy-slope*sx)/n;
+
+new Chart(document.getElementById('scatterChart'), {
+  data: {
+    datasets: [
+      { type:'scatter', data: ss.map(s=>({x:s.nwea,y:s.score})), backgroundColor: ss.map(s=>scatterColor(s.nwea,s.score)), pointRadius:8, pointHoverRadius:10 },
+      { type:'line', data:[{x:18,y:Math.round(slope*18+intercept)},{x:100,y:Math.round(slope*100+intercept)}], borderColor:'#8a8a84', borderWidth:1.5, borderDash:[4,4], pointRadius:0, fill:false, tension:0 }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label: ctx => { if(ctx.datasetIndex!==0) return null; return ' NWEA: ' + ctx.raw.x + 'th %ile  ·  Test: ' + ctx.raw.y + '%'; },
+          title: () => 'Anonymous student'
+        },
+        backgroundColor:'#1a1a18', titleColor:'#faf8f3', bodyColor:'rgba(250,248,243,0.7)', padding:10, cornerRadius:6
+      }
+    },
+    scales: {
+      x: { min:15, max:100, title:{display:true,text:'NWEA reading national percentile',font:{size:11},color:'#8a8a84'}, grid:{color:'rgba(26,26,24,0.08)'}, ticks:{color:'#8a8a84',font:{size:11},callback:v=>v+'th'}, border:{display:false} },
+      y: { min:0, max:105, title:{display:true,text:'test score (%)',font:{size:11},color:'#8a8a84'}, grid:{color:'rgba(26,26,24,0.08)'}, ticks:{color:'#8a8a84',font:{size:11},callback:v=>v+'%'}, border:{display:false} }
+    }
+  }
+});
+</script>
+</body>
+</html>
